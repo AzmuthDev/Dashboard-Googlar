@@ -2,7 +2,7 @@
 
 Spec: `docs/superpowers/specs/2026-10-14-julgados-e-respostas-cliente-design.md` · Plano: `docs/superpowers/plans/2026-10-14-julgados-e-respostas-cliente.md`
 
-## Banco (Supabase "Dashboard Googlar", `jmptroahcezmpjdplxwy`)
+## Banco (Supabase do Pocket na VPS, `supa-pocket.googlar.com.br`; até 09/12/2026 era o Cloud `jmptroahcezmpjdplxwy`)
 
 Migrações: `supabase/migrations/20261014120000_julgados_respostas.sql` e `20261014120500_helpers_search_path.sql`. Teste: `supabase/tests/julgados_respostas.test.sql` (roda em transação com rollback).
 

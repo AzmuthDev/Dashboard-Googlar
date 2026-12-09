@@ -53,7 +53,7 @@ decifradas só dentro das Edge Functions.
 
 ## 3. Edge Functions
 
-Base: `https://jmptroahcezmpjdplxwy.supabase.co/functions/v1/`. As duas têm `verify_jwt = false`
+Base: `https://supa-pocket.googlar.com.br/functions/v1/` (Supabase na VPS desde 09/12/2026; antes `jmptroahcezmpjdplxwy.supabase.co`). As duas têm `verify_jwt = false`
 (`supabase/config.toml`).
 
 ### `pocket-mcp/<segredo>`
@@ -117,7 +117,7 @@ Regras de gravação:
 | `GOOGLE_ADS_DEVELOPER_TOKEN` | Opcional. O Google encerrou os tokens de desenvolvedor em 09/09/2026 (https://developers.google.com/google-ads/api/docs/api-policy/developer-token); se vazio o cabeçalho não é enviado |
 
 No Google Cloud, o redirect URI autorizado é
-`https://jmptroahcezmpjdplxwy.supabase.co/functions/v1/google-ads-oauth/retorno`. Enquanto a tela de
+`https://supa-pocket.googlar.com.br/functions/v1/google-ads-oauth/retorno` (o do Cloud continua cadastrado até o projeto antigo ser pausado). Enquanto a tela de
 consentimento não for publicada e verificada para o escopo `adwords`, só usuários de teste conseguem
 autorizar e a autorização expira em 7 dias. O passo a passo está em
 `claude/skills/pocket-google-ads/TUTORIAL_GOOGLE_ADS.md` (parte C).

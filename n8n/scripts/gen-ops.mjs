@@ -12,8 +12,8 @@ const { TABELA_POR_CLIENTE } = require(join(raiz, 'code', 'preparar-registro.cjs
 
 export const CLIENTES = Object.keys(TABELA_POR_CLIENTE);
 
-const SUPABASE_RPC = 'https://jmptroahcezmpjdplxwy.supabase.co/rest/v1/rpc';
-const CRED_SUPABASE = { id: 'FUabs49WcVpHY9ez', name: 'Supabase account 5' };
+const SUPABASE_RPC = 'https://supa-pocket.googlar.com.br/rest/v1/rpc';
+const CRED_SUPABASE = { id: 'lUjpXICnm2vEtrVw', name: 'Supabase Pocket (VPS supa-pocket)' };
 
 // Corpo do módulo sem a linha de export (o nó Code do n8n não precisa dela).
 function fonteModulo(arquivo) {

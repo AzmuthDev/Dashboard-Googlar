@@ -11,8 +11,8 @@ import { fileURLToPath } from 'node:url';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-const SUPABASE_RPC = 'https://jmptroahcezmpjdplxwy.supabase.co/rest/v1/rpc';
-const CRED_SUPABASE = { id: 'FUabs49WcVpHY9ez', name: 'Supabase account 5' };
+const SUPABASE_RPC = 'https://supa-pocket.googlar.com.br/rest/v1/rpc';
+const CRED_SUPABASE = { id: 'lUjpXICnm2vEtrVw', name: 'Supabase Pocket (VPS supa-pocket)' };
 const CRED_GEMINI_PRINCIPAL = { id: 'YKaM0MbeUjc1DPp5', name: 'Google Gemini(PaLM) Api account 3' };
 const CRED_GEMINI_RESERVA = { id: 'CJ590DJ4YzYgkyyf', name: 'Google Gemini(PaLM) Api account 2' };
 const MODELO_PRINCIPAL = 'models/gemini-2.5-flash-lite';

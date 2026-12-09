@@ -61,12 +61,12 @@ test('roteador: a conexão antiga é trocada; "falso" volta ao caminho antigo; "
 test('roteador: RPCs usam a credencial do Supabase e não derrubam o fluxo em erro', () => {
   const { operations: ops } = gerarOperacoes(backupRoteador(), 'roteador');
   const site = noDe(ops, 'Registrar Resposta Site (RPC)');
-  assert.equal(site.parameters.url, 'https://jmptroahcezmpjdplxwy.supabase.co/rest/v1/rpc/registrar_resposta_cliente');
+  assert.equal(site.parameters.url, 'https://supa-pocket.googlar.com.br/rest/v1/rpc/registrar_resposta_cliente');
   assert.equal(site.parameters.nodeCredentialType, 'supabaseApi');
-  assert.equal(site.credentials.supabaseApi.id, 'FUabs49WcVpHY9ez');
+  assert.equal(site.credentials.supabaseApi.id, 'lUjpXICnm2vEtrVw');
   assert.ok(site.parameters.jsonBody.includes('p_id_enquete') && site.parameters.jsonBody.includes('p_opcao'));
   const dec = noDe(ops, 'Gravar Decisão (RPC)');
-  assert.equal(dec.parameters.url, 'https://jmptroahcezmpjdplxwy.supabase.co/rest/v1/rpc/registrar_decisao_interna');
+  assert.equal(dec.parameters.url, 'https://supa-pocket.googlar.com.br/rest/v1/rpc/registrar_decisao_interna');
   for (const nome of ['Registrar Resposta Site (RPC)', 'Gravar Decisão (RPC)', 'Notificar Resposta Site']) {
     const cfg = ops.find(o => o.type === 'setNodeSettings' && o.nodeName === nome);
     assert.equal(cfg.settings.onError, 'continueRegularOutput', nome);

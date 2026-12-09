@@ -82,7 +82,7 @@ test('Buscar Julgados roda uma vez, sempre emite saída e não derruba o fluxo',
   assert.equal(no.parameters.matchType, 'anyFilter');
   assert.deepEqual(no.parameters.filters.conditions.map(c => c.keyName).sort(),
     ['enviado_para_grupo', 'negativar', 'respondido_cliente', 'segmentar', 'teste_ab']);
-  assert.equal(no.credentials.supabaseApi.id, 'FUabs49WcVpHY9ez');
+  assert.equal(no.credentials.supabaseApi.id, 'lUjpXICnm2vEtrVw');
   const cfg = ops.find(o => o.type === 'setNodeSettings' && o.nodeName === `Buscar Julgados (${x})`);
   assert.deepEqual(cfg.settings, { executeOnce: true, alwaysOutputData: true, onError: 'continueRegularOutput' });
 });
@@ -91,11 +91,11 @@ test('Gravar Vereditos chama o RPC upsert_veredito com a credencial do Supabase'
   const x = 'Estremoz';
   const { operations: ops } = gerarOperacoes(backupSintetico(), x);
   const no = noDe(ops, `Gravar Vereditos (${x})`);
-  assert.equal(no.parameters.url, 'https://jmptroahcezmpjdplxwy.supabase.co/rest/v1/rpc/upsert_veredito');
+  assert.equal(no.parameters.url, 'https://supa-pocket.googlar.com.br/rest/v1/rpc/upsert_veredito');
   assert.equal(no.parameters.method, 'POST');
   assert.equal(no.parameters.authentication, 'predefinedCredentialType');
   assert.equal(no.parameters.nodeCredentialType, 'supabaseApi');
-  assert.equal(no.credentials.supabaseApi.id, 'FUabs49WcVpHY9ez');
+  assert.equal(no.credentials.supabaseApi.id, 'lUjpXICnm2vEtrVw');
   const cfg = ops.find(o => o.type === 'setNodeSettings' && o.nodeName === `Gravar Vereditos (${x})`);
   assert.equal(cfg.settings.onError, 'continueRegularOutput');
 });

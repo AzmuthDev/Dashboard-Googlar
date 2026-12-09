@@ -114,7 +114,7 @@ dono do cliente OAuth do Pocket**, somados para todos os usuários.
 2. **Audience**: **External**.
 3. **Data Access › Add or Remove Scopes**: `https://www.googleapis.com/auth/adwords`, `openid` e `email`.
 4. **Clients › Create Client › Web application**. Em **Authorized redirect URIs** adicione exatamente:
-   `https://jmptroahcezmpjdplxwy.supabase.co/functions/v1/google-ads-oauth/retorno`
+   `https://supa-pocket.googlar.com.br/functions/v1/google-ads-oauth/retorno`
    Copie o **Client ID** e o **Client secret**.
 
 ### C3. Produção e verificação
@@ -127,12 +127,11 @@ dono do cliente OAuth do Pocket**, somados para todos os usuários.
    - em **In production** sem verificação, todos veem o aviso de app não verificado e o projeto aceita
      no máximo **100 usuários novos** no total.
 
-### C4. Segredos no Supabase
-No painel do Supabase: **Edge Functions › Secrets**
-(https://supabase.com/dashboard/project/jmptroahcezmpjdplxwy/functions/secrets; confira no painel, o
-nome do menu pode variar), informe **Key** e **Value** e clique em **Save**. Ou pela CLI:
-`supabase secrets set NOME=valor`. Precisa do papel Owner ou Administrator. As funções leem o segredo
-novo na hora, sem novo deploy.
+### C4. Segredos no Supabase (VPS)
+Desde 09/12/2026 o Supabase do Pocket roda na VPS (Coolify, serviço `supabase-pocket`). No Coolify:
+**Projects › Painel Pocket › supabase-pocket › Environment Variables**, preencha o valor da variável e
+clique em **Update Variable**. Depois clique em **Restart** no topo do serviço: as funções só leem o
+valor novo depois do reinício.
 
 | Segredo | Valor |
 |---|---|

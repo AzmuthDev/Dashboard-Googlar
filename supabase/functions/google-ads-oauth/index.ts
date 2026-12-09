@@ -37,7 +37,10 @@ const db = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), {
     auth: { persistSession: false, autoRefreshToken: false },
 });
 
-const redirectUri = () => `${env('SUPABASE_URL').replace(/\/+$/, '')}/functions/v1/google-ads-oauth/retorno`;
+// No Supabase self-hosted, SUPABASE_URL é o endereço interno (http://supabase-kong:8000);
+// o redirect do Google precisa do público, que vem em SUPABASE_PUBLIC_URL. No Cloud ela não existe.
+const urlPublica = () => (env('SUPABASE_PUBLIC_URL') || env('SUPABASE_URL')).replace(/\/+$/, '');
+const redirectUri = () => `${urlPublica()}/functions/v1/google-ads-oauth/retorno`;
 
 function falhou(contexto: string, e: unknown) {
     // Só o nome do erro local; nada vindo de corpos HTTP que possam conter segredos.
