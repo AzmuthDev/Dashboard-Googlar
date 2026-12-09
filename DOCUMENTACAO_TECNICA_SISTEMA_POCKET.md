@@ -255,6 +255,8 @@ Detecta comandos no chat e direciona para as esteiras específicas:
 * `/ups qualipix` ➔ Dispara a esteira **Qualipix** (Lousas digitais, totens, painéis de LED).
 * `/ups estremoz` ➔ Dispara a esteira **Estremoz** (Cercamentos metálicos, gradil, telas industriais).
 * `/ups runservice` ➔ Dispara a esteira **Run Service** (Controle de pragas, dedetizadora, desentupidora, limpa fossa e limpeza de caixas d'água).
+* `/ups etiqueta` ➔ Dispara a esteira **Etiqueta Única** (Brechó online de artigos de luxo seminovos: compra e venda de peças originais).
+* `/site <loja>` ou `/pkt <loja>` (ex.: `/site estremoz`, `/pkt /qualipix`, `/site estremoz todas`) ➔ Puxa as **dúvidas do Pocket do site** daquela loja e manda como enquete no grupo onde o comando foi digitado. Detalhes na seção 4.7.
 
 ---
 
@@ -268,6 +270,7 @@ Cada cliente atendido pelo Pocket possui uma sub-esteira no n8n calibrada com re
 | **Qualipix** | Hardware B2B. Aplica regra de polegadas para eliminar TVs domésticas e monitores gamers B2C. |
 | **Estremoz** | Cercamento perimetral. Bloqueia materiais fora do catálogo (madeira, alumínio, concertina, rede de nylon). |
 | **Run Service** | Controle ambiental e desentupimento. Bloqueia tutoriais DIY ("como matar", "como acabar"), venenos caseiros de balcão e foca em serviços técnicos comerciais e residenciais (BH e região). |
+| **Etiqueta Única** | Luxo seminovo (moda circular). Bloqueia réplicas/falsificações, brechó barato, suporte e RH; segmenta compra e venda de grifes originais; concorrentes de revenda (Enjoei, Repassa, The RealReal) vão para Teste A/B. |
 
 ---
 
@@ -299,7 +302,8 @@ O processamento de votos do Pocket Interno ocorre no nó de código **`3. Proces
                                         - Se Decisão:        │           │
                                           Encerra Interno    ▼           ▼
                                                        DIVERGÊNCIA   1º Voto
-                                                       (Alerta Chat) Registrado
+                                                       (Alerta Chat) (silencioso,
+                                                                     aguarda o 2º)
 ```
 
 #### Regras do Algoritmo:
@@ -330,7 +334,9 @@ O sistema roteia o envio de dúvidas e respostas para os IDs oficiais de grupos 
 * **Qualipix (Cliente):** `120363402801713988@g.us`
 * **Endomarcas (Cliente):** `120363407305667257@g.us`
 * **Estremoz (Cliente):** `120363406729550086@g.us`
-* **Run Service (Cliente):** `120363415485750352@g.us`
+* **Run Service (Cliente):** `120363434178391376@g.us` (desde 17/11/2026; o grupo antigo `120363415485750352@g.us` ainda é reconhecido nos votos de enquetes já enviadas)
+* **Etiqueta Única (Cliente):** `120363429999206444@g.us`
+* **Etiqueta Única (Pocket Interno / Especialistas):** `120363414043228456@g.us`
 * **Magic Hands (Cliente):** `120363427648562835@g.us`
 * **Grupo Interno (Equipe Pocket - Demais Empresas):** `120363424743503833@g.us`
 
@@ -340,6 +346,37 @@ O sistema roteia o envio de dúvidas e respostas para os IDs oficiais de grupos 
 Para evitar bloqueios de linha ou *rate limit* do WhatsApp:
 - Entre cada enquete disparada no WhatsApp, o nó `Pausa Anti-Spam` aplica um atraso controlado (delay) de 3 a 5 segundos.
 - As enquetes são unificadas via nó `Unificar para 1 Sinal` antes de disparar avisos de encerramento de lote.
+- **Teto de 7 enquetes por execução (por cliente):** `Desmembrar Dúvidas` corta o lote para que o grupo dos especialistas receba no máximo 7 enquetes (`n8n/code/limitar-enquetes.cjs`). Ao bater o teto, `Limite de Enquetes Atingido?` encerra o loop direto em `Concluir Auditoria`, e a mensagem final mostra as enquetes enviadas e o aviso do limite. Os termos não auditados e as dúvidas cortadas não ficam como enviadas ao grupo, então voltam na próxima execução. Operações geradas por `n8n/scripts/gen-ops-limite.mjs`.
+- **Só 10+ impressões, da menor para a maior (desde 2026-11-11):** substitui a antiga prioridade por conversão. `Inicializar Estatísticas` ordena a planilha da menor para a maior impressão antes da IA. O nó novo `Filtrar Impressões (<cliente>)`, entre `Avaliar Lote` e `Tem Dúvidas no Lote?`, troca as métricas das dúvidas pelas da planilha (a IA ecoava o número e às vezes errava, o que bagunçava a ordem), descarta as dúvidas com menos de 10 impressões e ordena o que sobra. Ele também corrige o contador de dúvidas do staticData. `Desmembrar Dúvidas` só aplica o teto de 7. As dúvidas abaixo de 10 impressões continuam gravadas como dúvida no banco (`Gravar Vereditos`), só não viram enquete. O filtro fica no código, não no prompt: a IA continua só classificando (padrão do `AGENTS.md`), e o corte vale sempre. Código: `n8n/code/impressoes.cjs` e `n8n/code/filtrar-impressoes.cjs`. Operações geradas por `n8n/scripts/gen-ops-impressoes-pkt.mjs`. A enquete continua com a linha `📈 Conversões: X | 👁️ Impressões: Y`.
+- **Exceção Run Service (desde 2026-11-23):** o mínimo nos nós `Inicializar Estatísticas (Run Service)` e `Filtrar Impressões (Run Service)` é **2** impressões (`MIN_IMPRESSOES = 2`). Motivo: conta de baixo volume — na auditoria de 23/11 a IA marcou 38 dúvidas e o corte de 10 deixou só 1 (com 2, ficariam 12). O limite de 7 enquetes por comando continua. Versão publicada `c591788e-ee36-45e1-9caa-175981f48467`; anterior `3f0a96f5-3fb8-4e4d-9288-ba971793bd9e` (backup em `n8n/backups/pocket-interno-2026-11-23-pre-min-impr.json`). Ao regerar os nós do Run Service a partir de `n8n/code/impressoes.cjs`, manter o 2.
+- **Agendamento Run Service (desde 2026-11-23):** o nó `Trigger Semanal (Run Service)` está **ligado** e roda **toda sexta às 05:00 (America/Sao_Paulo)** — 2h depois do Adveronix, que atualiza a planilha "Pocket interno Run Service" (últimos 60 dias) às 03:00 de sexta. O fuso foi fixado em `settings.timezone = America/Sao_Paulo` no workflow (antes usava o padrão da instância; os outros gatilhos agendados seguem desligados). Versão publicada `ab308e92-eabf-460c-9711-0c3d690e807f`; backup anterior em `n8n/backups/pocket-interno-2026-11-23-pre-trigger-rs.json`. O comando manual `/ups runservice` continua funcionando.
+- **Adveronix dos outros clientes (2026-11-23):** cada planilha "Pocket interno <cliente>" tem um relatório salvo no Adveronix (Google Ads, termos de pesquisa, **últimos 60 dias**, mesmas colunas e ordem que a planilha já tinha, aba `Página1` a partir de A1) com agendamento **semanal, sexta 03:00**. O agendamento usa o fuso da planilha: as configuradas estão em `America/Sao_Paulo` (a da Estremoz estava em `America/Los_Angeles` e foi corrigida). Situação:
+  - **Qualipix** (`19FsSb9…`), **Estremoz** (`1DnheXy…`) e **Reportei** (`1QpH1Ak…`): configuradas e conferidas, sem linhas antigas sobrando. A Reportei tem ~24,4 mil termos em 60 dias e não tem a coluna de conversões.
+  - **Etiqueta Única** (`1EkW8SF…`): **fora do escopo** (decisão do usuário em 23/11: não vai ter Adveronix). Não há relatório salvo e o agendamento está OFF. Em 23/11 os dados antigos (~9,5 mil linhas, A2:Z) e o filtro básico (ocultava `ADDED` e conversões 0, ordenado por impressões) foram apagados para deixar a planilha leve. Só o cabeçalho ficou; a versão anterior está no histórico de versões. Até alguém rodar o Get Data, o pocket da Etiqueta não tem termos para ler.
+  - **Magic Hands** (`1rh_RyU…`): **pendente**. O login do Adveronix (Eduardo Dev) não tem acesso à conta Google Ads 418-359-5477, e a planilha não é atualizada desde 24/09.
+  - **Endomarcas**: a planilha certa é a "Pocket interno Endomarcas" `1Q3I6Rjy5jAQKQyoPv9BwDMGQ2fu8JAV1-R5RZUZH7gQ` (confirmado pelo usuário em 23/11). O nó `Ler Termos da Planilha (Endomarcas)` lia `1WW7pjMk…` e passou a ler a `1Q3I` (versão publicada `8848b4cb-6bbb-4564-a3d8-d7bdb4e92dde`; backup em `n8n/backups/pocket-interno-2026-11-23-pre-endomarcas-planilha.json`). Ela já tinha o relatório "Pocket interno" no Adveronix (7 dias, todo dia 00:00). Passou para **60 dias, sexta 03:00**, e o Get Data trouxe 999 termos, que terminam na campanha Fujinon como antes, então não houve corte.
+  - **Workflows antigos por cliente (2026-12-09):** "Analise ADS Endomarcas", "Googlar Qualipix" e "Agente Estremoz" liam planilhas de outra conta, não compartilhadas com a conta de serviço (Forbidden desde 04/12). Passaram a ler as mesmas planilhas do Pocket interno (`1Q3I…`, `19FsSb9…`, `1DnheXy…`). O código deles já traduz os cabeçalhos em inglês do Adveronix. Backup em `n8n/backups/planilhas-entrada-20261209-*`. O "QLP VA" (desligado) continua na planilha antiga: o `Formatador4` dele só entende cabeçalhos em português.
+  - Cuidado: o Adveronix só sobrescreve o intervalo que escreve. Se uma semana trouxer menos linhas que a anterior, as linhas antigas abaixo podem ficar (como a coluna L que sobrou no Run Service).
+
+### 4.6 Proteções contra trava e sobrecarga
+Levantadas a partir de uma auditoria real do Reportei: cancelada depois de 41 min, com 80 erros 429 do Gemini e 17 min parados em pausas. As operações foram geradas por `n8n/scripts/gen-ops-otimizacao.mjs`.
+- **Disjuntor da IA:** quando a IA principal responde que a cota acabou (429, "too many requests", quota), `Desligar IA Principal` marca a esteira. Daí em diante, `IA Principal Disponível?` manda os lotes direto para a IA reserva até o fim daquela auditoria (`n8n/code/disjuntor-ia.cjs`). Erro passageiro (503, JSON inválido) não desliga a principal. A marca zera a cada auditoria, junto com as estatísticas.
+- **Sem pausa em lote sem dúvida:** `Tem Dúvidas no Lote?` (falso) volta direto para o `Lote`. A pausa anti-spam de 20 s só acontece depois de enviar enquetes.
+- **Timeout de 30 s** em todas as chamadas HTTP (Evolution e Supabase). Antes não havia limite, e uma resposta que não chegasse travava a execução.
+- **Falha de WhatsApp não derruba a auditoria:** toda chamada à Evolution usa `continueRegularOutput`.
+- **Mapa de enquetes podado:** `Unificar para 1 Sinal` grava `criado_em` em cada enquete e remove as que têm mais de 90 dias (`n8n/code/podar-mapa-enquetes.cjs`). O mapa fica no staticData, que o n8n lê e regrava a cada execução.
+- **Gatilhos de sexta espaçados:** Estremoz às 03:00, Reportei às 05:00 e Etiqueta Única às 07:00. Antes os três rodavam juntos às 03:00, com a mesma chave do Gemini.
+
+### 4.7 Comando `/site <loja>` (ou `/pkt <loja>`): dúvidas do Pocket do site no grupo da equipe
+- **Onde funciona:** só nos grupos da equipe (`120363424743503833`, `120363414043228456`, `120363435040456024`). Em grupo de cliente o comando é ignorado, para nunca disparar enquete para o cliente. O roteador lê o comando só do texto digitado (não de mensagem citada).
+- **Lojas:** endomarcas, estremoz, magichands, qualipix, reportei, runservice, etiqueta. `/site` e `/pkt` são o mesmo comando (desde 2026-12-08). Aceita `/site endomarcas`, `/pkt /endomarcas`, maiúsculas e acento. Loja desconhecida responde com a lista.
+- **O que busca:** `Buscar Dúvidas do Site (/pkt)` lê a `mesa_<loja>` com `duvida = true`, `origem = site`, ainda não enviada ao grupo do cliente e não respondida. Ficam de fora as linhas já liberadas no site para ir direto ao cliente (triagem 1 e 2 + pode enviar), porque o próprio site manda essas.
+- **Regras:** só `MIN_IMPRESSOES`+ impressões (hoje 3, de `n8n/code/impressoes.cjs`), da menor para a maior, no máximo 7 por comando (`n8n/code/pkt-site.cjs`). Uma dúvida mandada pelo `/pkt` não volta nos próximos comandos por 90 dias (`staticData.pktSite`). Se houver mais, a mensagem final avisa para mandar o comando de novo depois de votar.
+- **`todas` no fim (desde 2026-12-08):** `/site estremoz todas` (também `todos` ou `tudo`) tira o corte de impressões e manda também as dúvidas com 0 impressões, ainda da menor para a maior e no máximo 7 por comando. Serve para as dúvidas antigas do site, gravadas com impressões = 0. Quando o comando sem `todas` não acha nada acima do corte, o aviso diz quantas ficaram de fora e sugere a palavra *todas*. Os avisos do bot nunca repetem o nome do comando, para o roteador não ler o próprio aviso como comando.
+- **Votos:** a enquete tem o mesmo formato da do interno (com a linha `🌐 Pocket Site`) e entra no `mapaEnquetes`. Com 2 votos iguais, `registrar_decisao_interna` grava a decisão na mesa do site; se o consenso for Dúvida, a enquete vai para o grupo do cliente e é vinculada como hoje.
+- **Mensagens do bot** começam com `📋 DÚVIDAS DO POCKET SITE`, frase que entrou na guarda anti-loop do roteador.
+- **Limitação atual:** as dúvidas antigas do site foram gravadas com impressões = 0 (o site não gravava a métrica). Em 2026-11-11 só 2 passavam no corte de 10 (1 Endomarcas, 1 Magic Hands). As próximas auditorias do site já gravam as impressões.
+- **Versões (interno `ee8wTgiHKx1HUvek`):** em 2026-12-08 publicada a `68113111-16d3-46f3-b8e6-e85461b6133a` (`/site` e `todas`; só mudaram `Roteador Evolution`, `Selecionar` e `Registrar` do `/pkt`, via `atualizarNosPkt` em `n8n/scripts/gen-ops-impressoes-pkt.mjs`); anterior `a5934333-1c64-470b-9f12-a8bf28647a60` (backup em `n8n/backups/ee8w-pre-pkt-site-v2.json`). Comparar Seguro Viagem não entrou: o workflow do site dele está inativo e o consenso (`3. Processar Votos e Consenso`, `Preparar Registro`) não conhece esse cliente. Publicada em 2026-11-11 a `9518e636-e185-40ac-ad24-2d2cf8eb0af0` (10+ impressões e `/pkt`); versão ativa anterior `016d0811-3646-4e86-a9cd-8205fc8675da` (backup em `n8n/backups/ee8w-pre-impr10.json`). Para voltar, publicar a anterior.
 
 ---
 
