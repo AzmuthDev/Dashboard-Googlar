@@ -286,7 +286,7 @@ export function ConectarClaude({ retorno, onRetornoUsado }: Props) {
                     <li><span className="font-medium text-foreground">1.</span> Gere o link acima.</li>
                     <li>
                         <span className="font-medium text-foreground">2.</span> No Claude: Customize › Connectors › Add custom connector › cole o link.
-                        {' '}No Claude Code: <code className="rounded bg-surface-2 px-1.5 py-0.5 text-[12px] text-foreground">claude mcp add --transport http pocket &lt;link&gt;</code>
+                        {' '}No Claude Code: <code className="rounded bg-surface-2 px-1.5 py-0.5 text-[12px] text-foreground">claude mcp add --transport http pocket &lt;link&gt; --scope user</code>
                     </li>
                     <li><span className="font-medium text-foreground">3.</span> Baixe a skill abaixo e envie em Customize › Skills.</li>
                     <li><span className="font-medium text-foreground">4.</span> Peça ao Claude, por exemplo: &ldquo;Quais termos da Endomarcas estão prontos para subir?&rdquo;</li>
